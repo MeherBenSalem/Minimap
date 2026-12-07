@@ -1,6 +1,9 @@
 # Managed by the NightBeam maintainer agent. Builds every Gradle project in
 # the repository (each Minecraft version folder, or the root project) on
 # pushes and pull requests. Publishing stays in publish.yml.
+# Fixed 4-5 Dec 2026: build the version folders (top level or under versions/) and skip the root helper project (it has
+# no java_version), build the root only when there are no version folders, and don't
+# let a missing java_version stop the step under bash -e -o pipefail.
 name: Build
 
 on:
@@ -22,13 +25,20 @@ jobs:
         shell: bash
         run: |
           projects='[]'
+          # Version folders (1.20.1/, 26.3/, ... or versions/1.20.1/, ...) are the projects; the root
+          # is only a helper there. A repo with no version folders (a plugin) builds from the root.
+          dirs=$( { find . -mindepth 2 -maxdepth 2 -name gradlew -printf '%h\n'
+                    if [ -d versions ]; then find ./versions -mindepth 2 -maxdepth 2 -name gradlew -printf '%h\n'; fi
+                  } | sed 's|^\./||' | sort -u)
+          if [ -z "$dirs" ] && [ -f gradlew ]; then dirs=.; fi
           while read -r dir; do
-            java=$(grep -hoE '^java_version[[:space:]]*=[[:space:]]*[0-9]+' "$dir/gradle.properties" 2>/dev/null | grep -oE '[0-9]+$' | head -1)
+            [ -n "$dir" ] || continue
+            java=$(grep -hoE '^java_version[[:space:]]*=[[:space:]]*[0-9]+' "$dir/gradle.properties" 2>/dev/null | grep -oE '[0-9]+$' | head -1 || true)
             if [ -z "$java" ]; then
-              java=$(grep -hoE 'JavaLanguageVersion\.of\([[:space:]]*[0-9]+' "$dir"/build.gradle* 2>/dev/null | grep -oE '[0-9]+$' | sort -n | tail -1)
+              java=$(grep -hoE 'JavaLanguageVersion\.of\([[:space:]]*[0-9]+' "$dir"/build.gradle* 2>/dev/null | grep -oE '[0-9]+$' | sort -n | tail -1 || true)
             fi
             projects=$(jq -c --arg d "$dir" --arg j "${java:-21}" '. + [{dir: $d, java: $j}]' <<<"$projects")
-          done < <(find . -maxdepth 2 -name gradlew -printf '%h\n' | sed 's|^\./||' | sort)
+          done <<<"$dirs"
           echo "projects=$projects" >> "$GITHUB_OUTPUT"
 
   build:
