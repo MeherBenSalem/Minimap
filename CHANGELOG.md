@@ -1,3 +1,23 @@
+# Remnants Minimap v2.2.0
+
+**Supported MC Versions:** 26.3, 26.2, 1.21.1 (NeoForge/Fabric), 1.20.1 (Forge/Fabric)
+
+---
+
+## New
+
+- **Bigger minimap.** Settings, Minimap, **Size** now goes up to 512 GUI pixels (was 320). If the screen is
+  too small for the size you pick, the minimap shrinks to fit instead of running off the edge.
+- **Move Below Effect Icons** (on by default). A top-right minimap moves down so it doesn't cover the
+  status-effect icons, as before. Turn it off in Settings, Minimap to keep the minimap in place.
+
+### Upgrade Notes
+
+1. Replace the 2.1.0 jar with the matching **2.2.0** jar. No config reset required; older config files keep
+   the current behaviour.
+
+---
+
 # Remnants Minimap v2.1.0
 
 **Supported MC Versions:** 26.3, 26.2, 26.1.2, 1.21.1 (NeoForge/Fabric), 1.20.1 (Forge/Fabric)

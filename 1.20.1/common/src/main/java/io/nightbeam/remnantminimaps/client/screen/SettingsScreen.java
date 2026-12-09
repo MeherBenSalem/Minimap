@@ -163,13 +163,14 @@ public class SettingsScreen extends Screen {
                 o.add(bool("minimap_enabled", () -> c.minimapEnabled, v -> c.minimapEnabled = v));
                 o.add(cycle("minimap_shape", RemnantConfig.Shape.values(), () -> c.minimapShape, v -> c.minimapShape = v));
                 o.add(cycle("minimap_anchor", RemnantConfig.Anchor.values(), () -> c.minimapAnchor, v -> c.minimapAnchor = v));
-                o.add(range("minimap_size", () -> c.minimapSize, v -> c.minimapSize = v, 64, 320, 16, v -> Integer.toString(v)));
+                o.add(range("minimap_size", () -> c.minimapSize, v -> c.minimapSize = v, RemnantConfig.MIN_MINIMAP_SIZE, RemnantConfig.MAX_MINIMAP_SIZE, 16, v -> Integer.toString(v)));
                 o.add(steps("minimap_zoom", () -> c.minimapZoom, v -> c.minimapZoom = v,
                         new float[]{0.125f, 0.25f, 0.5f, 0.75f, 1.0f, 1.5f, 2.0f, 3.0f, 4.0f, 6.0f}, v -> zoomText(v)));
                 o.add(bool("minimap_rotate", () -> c.minimapRotate, v -> c.minimapRotate = v));
                 o.add(range("minimap_opacity", () -> Math.round(c.minimapOpacity * 100), v -> c.minimapOpacity = v / 100.0f, 20, 100, 10, v -> v + "%"));
                 o.add(range("icon_scale", () -> Math.round(c.iconScale * 100), v -> c.iconScale = v / 100.0f, 50, 200, 10, v -> v + "%"));
                 o.add(range("minimap_margin", () -> c.minimapMargin, v -> c.minimapMargin = v, 0, 64, 2, v -> Integer.toString(v)));
+                o.add(bool("minimap_avoid_effects", () -> c.minimapAvoidEffects, v -> c.minimapAvoidEffects = v));
                 o.add(bool("minimap_cardinals", () -> c.minimapCardinals, v -> c.minimapCardinals = v));
                 o.add(bool("minimap_coordinates", () -> c.minimapCoordinates, v -> c.minimapCoordinates = v));
                 o.add(bool("minimap_time", () -> c.minimapTimeOfDay, v -> c.minimapTimeOfDay = v));

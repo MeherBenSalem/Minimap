@@ -26,6 +26,8 @@ public final class RemnantConfig {
     public Anchor minimapAnchor = Anchor.TOP_RIGHT;
     public int minimapSize = 112;
     public int minimapMargin = 10;
+    /** Move a top-right minimap down below the vanilla status-effect icons. */
+    public boolean minimapAvoidEffects = true;
     public boolean minimapRotate = true;
     /** GUI pixels per block. */
     public float minimapZoom = 1.0f;
@@ -83,6 +85,8 @@ public final class RemnantConfig {
 
     public static final float MIN_MINIMAP_ZOOM = 0.125f;
     public static final float MAX_MINIMAP_ZOOM = 6.0f;
+    public static final int MIN_MINIMAP_SIZE = 64;
+    public static final int MAX_MINIMAP_SIZE = 512;
 
     public MapStyle style() {
         return new MapStyle(palette, contours, contourInterval, hillshade, waterEngraving, paperGrain, inkOutlines);
@@ -92,7 +96,7 @@ public final class RemnantConfig {
         if (minimapShape == null) minimapShape = Shape.CIRCLE;
         if (minimapAnchor == null) minimapAnchor = Anchor.TOP_RIGHT;
         if (palette == null) palette = MapStyle.Palette.PARCHMENT;
-        minimapSize = clamp(minimapSize, 64, 320);
+        minimapSize = clamp(minimapSize, MIN_MINIMAP_SIZE, MAX_MINIMAP_SIZE);
         minimapMargin = clamp(minimapMargin, 0, 64);
         minimapZoom = clamp(minimapZoom, MIN_MINIMAP_ZOOM, MAX_MINIMAP_ZOOM);
         minimapOpacity = clamp(minimapOpacity, 0.2f, 1.0f);
@@ -130,6 +134,15 @@ public final class RemnantConfig {
         try (Writer writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
             GSON.toJson(this, writer);
         }
+    }
+
+    /**
+     * The minimap size actually drawn: the configured size, shrunk so the map and the space reserved
+     * above or below it (info lines, effect icons) still fit on screen. Never below 32 GUI pixels.
+     */
+    public static int fittedMinimapSize(int size, int margin, int screenW, int screenH, int reservedHeight) {
+        int fit = Math.min(screenW - 2 * margin, screenH - 2 * margin - reservedHeight);
+        return Math.max(32, Math.min(size, fit));
     }
 
     private static int clamp(int v, int min, int max) {

@@ -52,7 +52,6 @@ public final class MinimapHud {
         }
         Art.ensureLoaded();
 
-        int size = cfg.minimapSize;
         int margin = cfg.minimapMargin;
         int screenW = g.guiWidth();
         int screenH = g.guiHeight();
@@ -60,11 +59,10 @@ public final class MinimapHud {
         int infoHeight = info.size() * 10 + (info.isEmpty() ? 0 : 3);
         boolean right = cfg.minimapAnchor == RemnantConfig.Anchor.TOP_RIGHT || cfg.minimapAnchor == RemnantConfig.Anchor.BOTTOM_RIGHT;
         boolean bottom = cfg.minimapAnchor == RemnantConfig.Anchor.BOTTOM_LEFT || cfg.minimapAnchor == RemnantConfig.Anchor.BOTTOM_RIGHT;
+        int effectOffset = !bottom && right && cfg.minimapAvoidEffects ? effectRowsOffset(player) : 0;
+        int size = RemnantConfig.fittedMinimapSize(cfg.minimapSize, margin, screenW, screenH, infoHeight + effectOffset);
         int x = right ? screenW - size - margin : margin;
-        int y = bottom ? screenH - size - margin - infoHeight : margin;
-        if (!bottom && right) {
-            y += effectRowsOffset(player);
-        }
+        int y = bottom ? screenH - size - margin - infoHeight : margin + effectOffset;
 
         float half = size / 2.0f;
         float cx = x + half;
