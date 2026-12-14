@@ -1,3 +1,14 @@
+# Remnants Minimap (unreleased)
+
+## Fixed
+
+- **Less client lag with resource-pack colormaps.** The minimap now remembers the grass and leaf color of each
+  map column, and only asks the game again when that column changes. Mods and packs that make block colors
+  costly (for example Polytone's custom colormaps) no longer slow the client tick while the map refreshes the
+  area around you.
+
+---
+
 # Remnants Minimap v2.2.0
 
 **Supported MC Versions:** 26.3, 26.2, 1.21.1 (NeoForge/Fabric), 1.20.1 (Forge/Fabric)

@@ -1,6 +1,7 @@
 package io.nightbeam.remnantminimaps.client.scan;
 
 import io.nightbeam.remnantminimaps.core.map.Columns;
+import io.nightbeam.remnantminimaps.core.map.TintCache;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -26,9 +27,12 @@ public final class BlockClassifier {
 
     /** category | tint << 8 */
     private final Map<BlockState, Integer> cache = new IdentityHashMap<>();
+    /** Grass and leaf colors of the live world, per column: asking the game again is costly. */
+    private final TintCache tints = new TintCache();
 
     public void clear() {
         cache.clear();
+        tints.clear();
     }
 
     /** Blocks the map looks straight through: air, glass, grass tufts, flowers. */
@@ -119,6 +123,15 @@ public final class BlockClassifier {
         if ((info >> 8) == TINT_WATER) {
             return Columns.pack(info & 0xFF, level.getBiome(pos).value().getWaterColor() & 0xFFFFFF);
         }
+        if ((info >> 8) == TINT_SOURCE) {
+            int hash = System.identityHashCode(state);
+            int rgb = tints.get(pos.getX(), pos.getY(), pos.getZ(), hash);
+            if (rgb < 0) {
+                rgb = tintedRgb(state, level, pos);
+                tints.put(pos.getX(), pos.getY(), pos.getZ(), hash, rgb);
+            }
+            return Columns.pack(info & 0xFF, rgb);
+        }
         return classifyTinted(info, state, level, pos);
     }
 
@@ -140,11 +153,17 @@ public final class BlockClassifier {
         int tint = info >> 8;
         int rgb;
         if (tint == TINT_SOURCE) {
-            int tinted = Minecraft.getInstance().getBlockColors().getColor(state, level, pos, 0);
-            rgb = tinted != -1 ? tinted : state.getMapColor(level, pos).col;
+            rgb = tintedRgb(state, level, pos);
         } else {
             rgb = state.getMapColor(level, pos).col;
         }
         return Columns.pack(category, rgb & 0xFFFFFF);
+    }
+
+    /** The block's tint at {@code pos} (grass, leaves), or its map color when it has none. */
+    private static int tintedRgb(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+        int tinted = Minecraft.getInstance().getBlockColors().getColor(state, level, pos, 0);
+        int rgb = tinted != -1 ? tinted : state.getMapColor(level, pos).col;
+        return rgb & 0xFFFFFF;
     }
 }
