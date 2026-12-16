@@ -185,12 +185,13 @@ public final class MinimapHud {
             return;
         }
         String dimension = RemnantClient.currentDimension();
-        float size = 11.0f * cfg.iconScale;
-        float limit = inner - size * 0.45f;
+        float baseSize = 11.0f * cfg.iconScale;
         for (Marker marker : RemnantClient.session().markers.inDimension(dimension)) {
             if (marker.hidden || !marker.showOnMinimap) {
                 continue;
             }
+            float size = baseSize * cfg.markerScale(marker);
+            float limit = inner - size * 0.45f;
             float sx = VIEW.toScreenX(marker.x + 0.5, marker.z + 0.5);
             float sy = VIEW.toScreenY(marker.x + 0.5, marker.z + 0.5);
             float dx = sx - VIEW.screenX;

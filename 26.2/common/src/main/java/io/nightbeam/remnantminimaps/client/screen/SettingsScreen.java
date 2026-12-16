@@ -7,6 +7,7 @@ import io.nightbeam.remnantminimaps.client.ui.Ui;
 import io.nightbeam.remnantminimaps.client.ui.widget.RButton;
 import io.nightbeam.remnantminimaps.client.ui.widget.ROption;
 import io.nightbeam.remnantminimaps.core.config.RemnantConfig;
+import io.nightbeam.remnantminimaps.core.marker.MarkerGroup;
 import io.nightbeam.remnantminimaps.core.style.MapStyle;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -40,7 +41,16 @@ public class SettingsScreen extends Screen {
     private int contentH;
     private long openedAt;
 
-    private record Opt(String key, Supplier<Component> value, IntConsumer step, Supplier<Float> fraction) {}
+    private record Opt(String key, Supplier<Component> value, IntConsumer step, Supplier<Float> fraction,
+                       @Nullable Component label, @Nullable Component desc) {
+        Opt(String key, Supplier<Component> value, IntConsumer step, Supplier<Float> fraction) {
+            this(key, value, step, fraction, null, null);
+        }
+
+        Opt labelled(Component label, Component desc) {
+            return new Opt(key, value, step, fraction, label, desc);
+        }
+    }
 
     public SettingsScreen(@Nullable Screen parent) {
         super(Component.translatable("remnantminimaps.settings.title"));
@@ -76,8 +86,8 @@ public class SettingsScreen extends Screen {
         int ry = contentY - scroll * ROW_H;
         for (Opt opt : options(tab)) {
             ROption row = new ROption(contentX, ry, contentW, ROW_H - 2,
-                    Component.translatable("remnantminimaps.option." + opt.key()),
-                    Component.translatable("remnantminimaps.option." + opt.key() + ".desc"),
+                    opt.label() != null ? opt.label() : Component.translatable("remnantminimaps.option." + opt.key()),
+                    opt.desc() != null ? opt.desc() : Component.translatable("remnantminimaps.option." + opt.key() + ".desc"),
                     opt.value(), delta -> {
                         opt.step().accept(delta);
                         RemnantClient.saveConfig();
@@ -178,6 +188,7 @@ public class SettingsScreen extends Screen {
                 o.add(bool("minimap_avoid_effects", () -> c.minimapAvoidEffects, v -> c.minimapAvoidEffects = v));
                 o.add(bool("minimap_cardinals", () -> c.minimapCardinals, v -> c.minimapCardinals = v));
                 o.add(bool("minimap_coordinates", () -> c.minimapCoordinates, v -> c.minimapCoordinates = v));
+                o.add(bool("map_coordinates", () -> c.worldMapCoordinates, v -> c.worldMapCoordinates = v));
                 o.add(bool("minimap_time", () -> c.minimapTimeOfDay, v -> c.minimapTimeOfDay = v));
                 o.add(bool("minimap_biome", () -> c.minimapBiome, v -> c.minimapBiome = v));
             }
@@ -194,6 +205,13 @@ public class SettingsScreen extends Screen {
                 o.add(bool("radar_players", () -> c.radarPlayers, v -> c.radarPlayers = v));
                 o.add(bool("radar_hostiles", () -> c.radarHostiles, v -> c.radarHostiles = v));
                 o.add(bool("radar_passives", () -> c.radarPassives, v -> c.radarPassives = v));
+                for (MarkerGroup group : MarkerGroup.values()) {
+                    Component name = Component.translatable(group.translationKey());
+                    o.add(range("group_icon_scale", () -> Math.round(c.groupScale(group) * 100), v -> c.setGroupScale(group, v / 100.0f),
+                            Math.round(RemnantConfig.MIN_GROUP_SCALE * 100), Math.round(RemnantConfig.MAX_GROUP_SCALE * 100), 25, v -> v + "%")
+                            .labelled(Component.translatable("remnantminimaps.option.group_icon_scale", name),
+                                    Component.translatable("remnantminimaps.option.group_icon_scale.desc", name)));
+                }
             }
             case WORLD_MAP -> {
                 o.add(bool("map_labels", () -> c.worldMapLabels, v -> c.worldMapLabels = v));

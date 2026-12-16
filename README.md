@@ -45,6 +45,7 @@ markers and settings carry over between Minecraft versions. Fabric needs Fabric 
   [docs/map-teleport.md](docs/map-teleport.md).
 - `G` opens the list of Sites of Grace and markers with search and category filters.
 - Compass rose, day-cycle dial, scale bar, control hints and cloud-swirled corners.
+- Block coordinates under the cursor; turn them off with Settings, Minimap, **World Map Coordinates**.
 - Far zoom levels switch to pre-built overview tiles so the whole explored world stays fast.
 
 **Markers**
@@ -53,6 +54,8 @@ markers and settings carry over between Minecraft versions. Fabric needs Fabric 
 - Pillars of light in the world for beacons, graces and bloodstains, with distance labels.
   Distant pillars are pulled to the horizon so they stay visible.
 - Automatic bloodstain on death and a resting-place marker at your last bed.
+- Icon size per marker group (graces, threats, dungeons and so on) on top of the global icon size, so
+  important places stand out on both maps. See [docs/marker-sizes.md](docs/marker-sizes.md).
 - Waypoints from Xaero's Minimap can be imported (Settings, Markers, **Import waypoints**), with a dry-run
   summary and a backup first. See [docs/xaero-import.md](docs/xaero-import.md).
 

@@ -1,3 +1,23 @@
+# Remnants Minimap (Unreleased)
+
+## New
+
+- **Icon size per marker group.** Settings, Markers now has an **Icon Size** row for each of the nine marker
+  groups (Graces, Beacons, Bloodstains, Rest & Home, Settlements, Dungeons, Threats, Resources, Landmarks),
+  from 50% to 250%, on top of the global Icon Size. It applies on the world map and the minimap, and on the
+  world map the hover and click area follows the drawn size. Config: `markerGroupScale` (group key to
+  multiplier, every group `1.0` by default). See `docs/marker-sizes.md`.
+- **Hide the cursor coordinates on the world map.** Settings, Minimap, **World Map Coordinates** (next to
+  **Coordinates**). Config: `worldMapCoordinates`, default `true` (shown). This replaces the
+  `map.showCoordinates` option of the old Odyssey Map 1.x, which the current settings file does not have.
+
+### Upgrade Notes
+
+1. No config reset required; older config files keep the current look (coordinates shown, every group at
+   100%).
+
+---
+
 # Remnants Minimap v2.2.1
 
 ## Fixed

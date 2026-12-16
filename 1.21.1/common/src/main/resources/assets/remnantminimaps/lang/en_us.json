@@ -199,6 +199,8 @@
   "remnantminimaps.option.minimap_cardinals.desc": "Show N, E, S and W around the rim.",
   "remnantminimaps.option.minimap_coordinates": "Coordinates",
   "remnantminimaps.option.minimap_coordinates.desc": "Show your block position under the minimap.",
+  "remnantminimaps.option.map_coordinates": "World Map Coordinates",
+  "remnantminimaps.option.map_coordinates.desc": "Show the block position under the cursor at the bottom of the world map.",
   "remnantminimaps.option.minimap_time": "Time of Day",
   "remnantminimaps.option.minimap_time.desc": "Show the part of the day under the minimap.",
   "remnantminimaps.option.minimap_biome": "Biome",
@@ -226,6 +228,8 @@
   "remnantminimaps.option.radar_hostiles.desc": "Show nearby hostile mobs on the minimap.",
   "remnantminimaps.option.radar_passives": "Passive Creatures",
   "remnantminimaps.option.radar_passives.desc": "Show nearby animals and other passive mobs on the minimap.",
+  "remnantminimaps.option.group_icon_scale": "Icon Size: %s",
+  "remnantminimaps.option.group_icon_scale.desc": "How big %s markers are on the minimap and the world map, on top of Icon Size. Make important places stand out.",
 
   "remnantminimaps.option.map_labels": "Marker Labels",
   "remnantminimaps.option.map_labels.desc": "Write marker names on the world map when zoomed in.",

@@ -3,6 +3,8 @@ package io.nightbeam.remnantminimaps.core.config;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParseException;
+import io.nightbeam.remnantminimaps.core.marker.Marker;
+import io.nightbeam.remnantminimaps.core.marker.MarkerGroup;
 import io.nightbeam.remnantminimaps.core.style.MapStyle;
 
 import java.io.IOException;
@@ -11,6 +13,9 @@ import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.Map;
 
 /** User settings, persisted as JSON. Missing fields keep their defaults. */
 public final class RemnantConfig {
@@ -52,6 +57,12 @@ public final class RemnantConfig {
     public boolean deathMarkers = true;
     public int deathMarkerLimit = 3;
     public boolean bedMarker = true;
+    /**
+     * Extra size per marker group, on top of {@link #iconScale}: lower-case {@link MarkerGroup} name
+     * (graces, beacons, deaths, rest, settlements, dungeons, threats, resources, landmarks) to a
+     * multiplier. Missing groups use 1.0.
+     */
+    public Map<String, Float> markerGroupScale = defaultGroupScales();
 
     // World map
     public float worldMapZoom = 0.5f;
@@ -61,6 +72,8 @@ public final class RemnantConfig {
     public boolean worldMapCompass = true;
     public boolean worldMapTimeDial = true;
     public boolean worldMapGrid = false;
+    /** Show the block coordinates under the cursor at the bottom of the world map. */
+    public boolean worldMapCoordinates = true;
     public boolean pixelatedZoom = true;
     public boolean animations = true;
 
@@ -87,9 +100,41 @@ public final class RemnantConfig {
     public static final float MAX_MINIMAP_ZOOM = 6.0f;
     public static final int MIN_MINIMAP_SIZE = 64;
     public static final int MAX_MINIMAP_SIZE = 512;
+    public static final float MIN_GROUP_SCALE = 0.5f;
+    public static final float MAX_GROUP_SCALE = 2.5f;
 
     public MapStyle style() {
         return new MapStyle(palette, contours, contourInterval, hillshade, waterEngraving, paperGrain, inkOutlines);
+    }
+
+    /** The size multiplier for markers of this group (1.0 unless the player changed it). */
+    public float groupScale(MarkerGroup group) {
+        Float v = markerGroupScale == null ? null : markerGroupScale.get(groupKey(group));
+        return v == null || v.isNaN() ? 1.0f : clamp(v, MIN_GROUP_SCALE, MAX_GROUP_SCALE);
+    }
+
+    /** The size multiplier for this marker, from its group. */
+    public float markerScale(Marker marker) {
+        return groupScale(marker.group());
+    }
+
+    public void setGroupScale(MarkerGroup group, float scale) {
+        if (markerGroupScale == null) {
+            markerGroupScale = defaultGroupScales();
+        }
+        markerGroupScale.put(groupKey(group), clamp(scale, MIN_GROUP_SCALE, MAX_GROUP_SCALE));
+    }
+
+    public static String groupKey(MarkerGroup group) {
+        return group.name().toLowerCase(Locale.ROOT);
+    }
+
+    private static Map<String, Float> defaultGroupScales() {
+        Map<String, Float> map = new LinkedHashMap<>();
+        for (MarkerGroup group : MarkerGroup.values()) {
+            map.put(groupKey(group), 1.0f);
+        }
+        return map;
     }
 
     public void validate() {
@@ -101,6 +146,22 @@ public final class RemnantConfig {
         minimapZoom = clamp(minimapZoom, MIN_MINIMAP_ZOOM, MAX_MINIMAP_ZOOM);
         minimapOpacity = clamp(minimapOpacity, 0.2f, 1.0f);
         iconScale = clamp(iconScale, 0.5f, 2.0f);
+        // Every group in display order, keys lower-cased, values clamped; unknown keys are dropped.
+        Map<String, Float> read = new LinkedHashMap<>();
+        if (markerGroupScale != null) {
+            for (Map.Entry<String, Float> e : markerGroupScale.entrySet()) {
+                if (e.getKey() != null && e.getValue() != null) {
+                    read.put(e.getKey().toLowerCase(Locale.ROOT), e.getValue());
+                }
+            }
+        }
+        markerGroupScale = defaultGroupScales();
+        for (MarkerGroup group : MarkerGroup.values()) {
+            Float v = read.get(groupKey(group));
+            if (v != null && !v.isNaN()) {
+                markerGroupScale.put(groupKey(group), clamp(v, MIN_GROUP_SCALE, MAX_GROUP_SCALE));
+            }
+        }
         worldBeamDistance = clamp(worldBeamDistance, 64, 16384);
         deathMarkerLimit = clamp(deathMarkerLimit, 1, 20);
         worldMapZoom = clamp(worldMapZoom, 0.05f, 8.0f);

@@ -316,31 +316,36 @@ public class WorldMapScreen extends Screen {
         }
         float iconSize = Mth.clamp(11.0f + zoom * 3.0f, 12.0f, 20.0f) * cfg.iconScale;
         if (mouseOnMap) {
-            float best = iconSize * 0.7f;
+            // Each marker is hit within its own drawn size (global icon size times its group's size).
+            float best = Float.MAX_VALUE;
             for (Marker m : visible) {
+                float reach = iconSize * cfg.markerScale(m) * 0.7f;
                 float d = (float) Math.hypot(view.toScreenX(m.x + 0.5, m.z + 0.5) - mouseX, view.toScreenY(m.x + 0.5, m.z + 0.5) - mouseY);
-                if (d < best) {
+                if (d < reach && d < best) {
                     best = d;
                     hovered = m;
                 }
             }
         }
-        visible.sort(Comparator.comparingInt(m -> m == hovered ? 1 : 0));
+        // Bigger groups draw over smaller ones, and the hovered marker over everything.
+        visible.sort(Comparator.<Marker>comparingInt(m -> m == hovered ? 1 : 0).thenComparingDouble(cfg::markerScale));
         List<int[]> labelRects = new ArrayList<>();
         for (Marker m : visible) {
             float sx = view.toScreenX(m.x + 0.5, m.z + 0.5);
             float sy = view.toScreenY(m.x + 0.5, m.z + 0.5);
-            if (sx < -20 || sy < -20 || sx > right + 20 || sy > height + 20) {
+            float size = iconSize * cfg.markerScale(m);
+            float margin = Math.max(20.0f, size);
+            if (sx < -margin || sy < -margin || sx > right + margin || sy > height + margin) {
                 continue;
             }
-            MarkerPainter.draw(g, m, sx, sy, iconSize, 1.0f, m == hovered);
+            MarkerPainter.draw(g, m, sx, sy, size, 1.0f, m == hovered);
             boolean wantLabel = cfg.worldMapLabels && m.showLabel
                     && (zoom >= 0.4f || m == hovered || m.kind() == Marker.Kind.BEACON || m.icon() == MarkerIcon.GRACE);
             if (wantLabel && !m.name.isEmpty()) {
                 String text = Ui.ellipsize(font, m.name, 140);
                 int tw = font.width(text);
                 int lx = Math.round(sx) - tw / 2;
-                int ly = Math.round(sy + iconSize / 2 + 1);
+                int ly = Math.round(sy + size / 2 + 1);
                 int[] rect = {lx - 2, ly - 1, lx + tw + 2, ly + 9};
                 boolean clear = true;
                 if (m != hovered) {
@@ -536,7 +541,7 @@ public class WorldMapScreen extends Screen {
             x = hint(g, x, y, "Space", "remnantminimaps.hint.center");
             hint(g, x, y, "Esc", "remnantminimaps.hint.back");
         }
-        if (mouseOnMap) {
+        if (mouseOnMap && cfg.worldMapCoordinates) {
             int wx = Mth.floor(view.toWorldX(mouseX, mouseY));
             int wz = Mth.floor(view.toWorldZ(mouseX, mouseY));
             int packed = map.columnColor(wx, wz);
