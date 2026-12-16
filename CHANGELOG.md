@@ -1,4 +1,4 @@
-# Remnants Minimap (Unreleased)
+# Remnants Minimap v2.3.0
 
 ## New
 
