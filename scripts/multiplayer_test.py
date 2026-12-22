@@ -9,6 +9,7 @@ Needs a display (Xvfb is enough), xdotool and ImageMagick. Used by .github/workf
   python3 scripts/multiplayer_test.py --minecraft 1.21.1 --loader neoforge --out shots
 """
 import argparse
+import base64
 import json
 import os
 import pathlib
@@ -100,8 +101,7 @@ def x(*args):
 def focus():
     ids = subprocess.run(["xdotool", "search", "--onlyvisible", "--name", "Minecraft"], capture_output=True, text=True).stdout.split()
     if ids:
-        x("windowfocus", "--sync", ids[-1])
-    x("mousemove", "427", "240")
+        x("windowactivate", "--sync", ids[-1])
 
 
 def key(name):
@@ -110,8 +110,10 @@ def key(name):
     time.sleep(1.5)
 
 
-def chat(text):
+def chat(text, picture=None):
     key("t")
+    if picture:
+        picture()
     x("type", "--delay", "40", text)
     time.sleep(0.5)
     x("key", "Return")
@@ -146,7 +148,11 @@ def main():
     done = []
 
     def shot(name):
-        subprocess.run(["import", "-window", "root", str(out / f"{a.minecraft}-{a.loader}-{name}.png")], check=False)
+        file = out / f"{a.minecraft}-{a.loader}-{name}.jpg"
+        subprocess.run(["import", "-window", "root", "-quality", "70", str(file)], check=False)
+        if file.exists():
+            # Also in the log, for whoever can read the log but not the attachments.
+            print(f"picture {file.name} {base64.b64encode(file.read_bytes()).decode()}", flush=True)
 
     def names(folder):
         return [m["name"] for m in json.loads((folder / "markers.json").read_text())["markers"]]
@@ -194,7 +200,7 @@ def main():
         rcon("time set day", "say Map marker: Home base [10, 64, 10] in minecraft:overworld (home, #e0705a)")
         client.wait(r"\[Add to map\] Home base \(10, 64, 10\)", 15, "offer to add the shared marker")
         shot("offer")
-        chat("/remnantmap accept 1")
+        chat("/remnantmap accept 1", lambda: shot("typing"))
         client.wait(r"Home base is on your map now", 15, "shared marker added")
         time.sleep(1)
         expect("Home base" in names(worlds / folder), "a marker shared in chat is added and saved")
