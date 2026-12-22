@@ -105,11 +105,13 @@ def x(*args):
 def window():
     """The game's window. Looks again for a while: the title changes while joining."""
     for _ in range(20):
-        found = subprocess.run(["xdotool", "search", "--onlyvisible", "--name", "Minecraft"], capture_output=True, text=True)
-        if found.stdout.split():
-            return found.stdout.split()[-1]
+        # xdotool's own search misses the 26.3 window.
+        tree = subprocess.run(["xwininfo", "-root", "-tree"], capture_output=True, text=True).stdout
+        found = re.search(r'(0x[0-9a-f]+) "Minecraft.* [0-9]+\.[0-9]', tree)
+        if found:
+            return found.group(1)
         time.sleep(0.5)
-    raise Failed("no game window on the display: " + found.stderr.strip())
+    raise Failed("no game window on the display")
 
 
 def focus():
