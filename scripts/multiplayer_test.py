@@ -167,7 +167,7 @@ def main():
         (server_dir / "server.properties").write_text(
             f"online-mode=false\nserver-port={port}\nenable-rcon=true\nrcon.port={RCON_PORT}\nrcon.password={RCON_PASSWORD}\n"
             "view-distance=6\nsimulation-distance=4\nspawn-protection=0\nmax-tick-time=-1\ngamemode=creative\n"
-            "enforce-secure-profile=false\nlevel-seed=42\n")
+            "enforce-secure-profile=false\nwhite-list=false\nenforce-whitelist=false\nlevel-seed=42\n")
         server = Game(workspace, f":{a.loader}:runServer", out / f"{a.minecraft}-{a.loader}-server{number}.log")
         client = None
         try:

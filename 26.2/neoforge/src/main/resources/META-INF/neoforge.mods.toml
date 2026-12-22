@@ -8,6 +8,8 @@ version = "${version}"
 displayName = "${mod_name}"
 authors = "${mod_author}"
 logoFile = "assets/${mod_id}/icon.png"
+# Newer NeoForge versions stop at a warning in development runs when only logoFile is set.
+iconFile = "assets/${mod_id}/icon.png"
 description = '''${description}'''
 
 [[mixins]]
