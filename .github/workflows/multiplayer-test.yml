@@ -46,7 +46,8 @@ jobs:
         if: contains(inputs.minecraft, matrix.minecraft)
         run: |
           sudo apt-get update -q
-          sudo apt-get install -yq xvfb openbox xdotool imagemagick libgl1-mesa-dri libglx-mesa0 libegl-mesa0 mesa-vulkan-drivers
+          sudo apt-get install -yq xvfb openbox xdotool imagemagick libgl1-mesa-dri libglx-mesa0 libegl-mesa0 mesa-vulkan-drivers \
+            x11-utils libxcursor1 libxi6 libxfixes3 libxrandr2 libxss1 libxtst6 libxkbcommon0
       - name: Get Open Parties and Claims
         if: matrix.claims && contains(inputs.minecraft, matrix.minecraft)
         env:
@@ -68,6 +69,8 @@ jobs:
           CLAIMS: ${{ matrix.claims && '--claims' || '' }}
           DISPLAY: ":99"
           LIBGL_ALWAYS_SOFTWARE: "1"
+          # 26.x opens its window through SDL, which falls back to an invisible one when an X library is missing.
+          SDL_VIDEO_DRIVER: x11
         run: |
           case "$MC" in 26.*) export JAVA_HOME="$JAVA_HOME_25_X64" ;; esac
           Xvfb :99 -screen 0 854x480x24 +extension GLX &

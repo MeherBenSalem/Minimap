@@ -184,6 +184,7 @@ def main():
             return folder
         except Failed:
             shot(f"failed{number}")
+            subprocess.run(["xwininfo", "-root", "-tree"], check=False)
             raise
         finally:
             if client:
