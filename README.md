@@ -58,6 +58,15 @@ markers and settings carry over between Minecraft versions. Fabric needs Fabric 
   important places stand out on both maps. See [docs/marker-sizes.md](docs/marker-sizes.md).
 - Waypoints from Xaero's Minimap can be imported (Settings, Markers, **Import waypoints**), with a dry-run
   summary and a backup first. See [docs/xaero-import.md](docs/xaero-import.md).
+- Share a marker in chat (right click, **Share in chat**); others add it to their own map with one click. See
+  [docs/multiplayer.md](docs/multiplayer.md#sharing-a-marker).
+
+**Multiplayer**
+- Your map and markers of a friend's hosted world are kept even though its address changes every time, when the
+  host has the mod too. See [docs/multiplayer.md](docs/multiplayer.md).
+- Land claimed with Open Parties and Claims is shown on both maps. See [docs/claims.md](docs/claims.md).
+- Modpacks can make the maps need an item in the inventory or an accessory slot (off by default). See
+  [docs/multiplayer.md](docs/multiplayer.md#maps-that-need-an-item).
 
 ## Controls
 
@@ -84,14 +93,15 @@ NeoForge and Forge mod lists.
 | `/remnantmap preload <radius>` | Fill in the map within `<radius>` blocks from the save (single-player) |
 | `/remnantmap preload status` | Show pre-load progress |
 | `/remnantmap preload cancel` | Stop pre-loading |
+| `/remnantmap recover` | Find maps older versions lost when this host's port changed; `recover confirm` adds them |
 
 ## Data
 
 - Settings: `config/remnantminimaps.json`
-- Server settings (map teleport): `config/remnantminimaps-server.json` on the server, or in the game's
+- Server settings (map teleport, map item): `config/remnantminimaps-server.json` on the server, or in the game's
   own `config` folder for single-player.
 - Map data and markers: `remnantminimaps/worlds/<world>/` in the game directory, one
-  `.rmr` file per 256x256 block region.
+  `.rmr` file per 256x256 block region. `worlds/links.json` lists which folder belongs to which server world.
 
 ## Building
 

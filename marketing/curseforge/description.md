@@ -6,7 +6,7 @@
 
 Remnants Minimap redraws your world as a hand-inked chart: parchment lands, engraved seas and ink contour lines, framed by a gilded ring. Mark your Sites of Grace, drop a beacon, and follow pillars of light back across the land.
 
-**Client-side.** It works in singleplayer and on any server, and the server needs nothing installed. Install it on a server too only if operators should be able to teleport from the map.
+**Client-side.** It works in singleplayer and on any server, and the server needs nothing installed. Install it on the host or server too to keep everyone's map of worlds that change address, to let operators teleport from the map, or to make the map need an item.
 
 **2.0** is available for **Fabric, Forge and NeoForge** on **1.20.1, 1.21.1, 26.2 and 26.3**.
 
@@ -39,7 +39,7 @@ Most minimaps copy the block colors. Remnants Minimap draws the land the way a c
 
 ![Round or square](https://raw.githubusercontent.com/MeherBenSalem/Minimap/main/marketing/images/card-hud.png)
 
-Pick a **round map in a gold ring** or a **square chart frame**, any screen corner, and a size from 64 to 320 GUI pixels. Opacity, icon size and edge margin are adjustable too. At the top right, the minimap moves down to make room for your status effect icons.
+Pick a **round map in a gold ring** or a **square chart frame**, any screen corner, and a size from 64 to 512 GUI pixels. Opacity, icon size and edge margin are adjustable too. At the top right, the minimap moves down to make room for your status effect icons.
 
 ![The World Map](https://raw.githubusercontent.com/MeherBenSalem/Minimap/main/marketing/images/header-worldmap.png)
 
@@ -64,6 +64,10 @@ Press **M** to open the full map.
 - Press **B** to place a marker where you stand.
 - Press **G** on the world map for the **Grace list**: every marker in the dimension with its distance, Sites of Grace at the top, a search box and nine category filters (Graces, Beacons, Bloodstains, Rest & Home, Settlements, Dungeons, Threats, Resources, Landmarks). Click an entry and the map glides to it.
 - **A Bloodstain is left where you die** (the last 3 are kept by default, up to 20), and a **Resting Place marks the last bed you slept in**. Both are automatic.
+
+- **Share a marker in chat:** right click it, *Share in chat*, and your friends add it to their own map with one click. Works on any server.
+- **Your map of a friend's world is kept** every time they open it again, as long as they have the mod too.
+- **Land claims** from Open Parties and Claims are tinted on both maps, with the owner's name under the cursor.
 
 ![Always find your way back](https://raw.githubusercontent.com/MeherBenSalem/Minimap/main/marketing/images/card-pillars.png)
 
@@ -119,14 +123,14 @@ All keys can be rebound in Controls. *Toggle Minimap Rotation* and *Minimap Sett
 | 26.2 · 26.3 | Fabric, NeoForge | Fabric API (Fabric) |
 
 - Download the file whose name matches your loader and Minecraft version, for example `remnantminimaps-fabric-26.3-….jar`.
-- Install it on your **client**. Servers do not need it, unless operators should be able to teleport from the map.
-- Maps and markers are kept per singleplayer world and per server address in `remnantminimaps/` in your game folder. Settings are in `config/remnantminimaps.json`.
+- Install it on your **client**. Servers do not need it. If a friend hosts the world, have them install it too, so your map of it is kept.
+- Maps and markers are kept per world in `remnantminimaps/` in your game folder. Settings are in `config/remnantminimaps.json`.
 - **Coming from Odyssey Map?** Remnants Minimap is its full rebuild. Remove the old `odysseymap` jar before installing. Old settings and waypoints are not carried over; the map fills in again as you explore.
 
 ![Questions](https://raw.githubusercontent.com/MeherBenSalem/Minimap/main/marketing/images/header-faq.png)
 
 **Does it work on servers?**
-Yes. Everything happens on your client, so it works on any server without the server installing anything. Only teleporting from the map (for operators) needs the mod on the server as well.
+Yes. Everything happens on your client, so it works on any server without the server installing anything. With the mod on the server or the host's game as well, your map is kept even when the address changes, operators can teleport from the map, and modpacks can make the map need an item.
 
 **Can I keep the Minecraft look?**
 Yes. Set the palette to **Classic** to keep Minecraft's own map colors, or **Vivid Parchment** to keep more of them under the parchment look. Contours, water engraving, paper grain and ink outlines can each be switched off, and relief shading can be turned down to zero.

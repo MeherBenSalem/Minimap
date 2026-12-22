@@ -8,7 +8,7 @@
 The land is drawn on aged parchment with ink contour lines and engraved seas, framed by a gilded ring,
 and Sites of Grace glow gold across the map.
 
-Client-side. It works on any server, singleplayer or multiplayer. Install it on a server too only if operators should be able to teleport from the map.
+Client-side. It works on any server, singleplayer or multiplayer. Install it on the host or server too to keep everyone's map of worlds that change address, to let operators teleport from the map, or to make the map need an item.
 
 ![The round minimap and a pillar of light in the world](https://raw.githubusercontent.com/MeherBenSalem/Minimap/main/docs/curseforge/hud_round.jpg)
 
@@ -71,6 +71,9 @@ Press **M** to open the full map.
 - **Tint them** with a palette of hues, name them, and choose whether each one shows on the minimap, carries a label, or raises a pillar of light.
 - **Pillars of light** rise from graces, beacons and bloodstains, with their name and distance floating beside them. Distant pillars are drawn on the horizon so you can always see them.
 - **A Bloodstain is left where you die**, and a **Resting Place marks your last bed**. Both are automatic.
+- **Share a marker in chat:** right click it, *Share in chat*, and your friends add it to their own map with one click. Works on any server.
+- **Your map of a friend's world is kept** every time they open it again, as long as they have the mod too.
+- **Land claims** from Open Parties and Claims are tinted on both maps, with the owner's name under the cursor.
 - **Coming from Xaero's Minimap?** Import its waypoints from Settings, Markers, *Import waypoints*. You see what will be added first, and your markers are backed up.
 
 ![The marker editor](https://raw.githubusercontent.com/MeherBenSalem/Minimap/main/docs/curseforge/marker_editor.jpg)

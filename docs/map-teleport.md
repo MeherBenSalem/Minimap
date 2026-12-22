@@ -95,7 +95,8 @@ single-player world) starts; a broken file is left untouched and the defaults ar
     "cooldownSeconds": 3,
     "allowUngeneratedChunks": false,
     "landingSearchRadius": 3
-  }
+  },
+  "mapItem": { "required": false, "items": ["minecraft:filled_map", "minecraft:map"], "worldMap": true }
 }
 ```
 
@@ -106,6 +107,8 @@ single-player world) starts; a broken file is left untouched and the defaults ar
 | `mapTeleport.cooldownSeconds` | `3` | 0 to 3600 | Wait between two map teleports of the same player. |
 | `mapTeleport.allowUngeneratedChunks` | `false` | | Allow targets in chunks that were never generated. Loading them generates terrain. |
 | `mapTeleport.landingSearchRadius` | `3` | 0 to 8 | How far around the clicked block to look for a safe landing. |
+
+`mapItem` is explained in [multiplayer.md](multiplayer.md#maps-that-need-an-item).
 
 Map teleport is on by default for operators because they can already use `/tp`; it does not give anyone
 a power they did not have. To turn it off, set `enabled` to `false` and restart the server.

@@ -1,3 +1,35 @@
+# Remnants Minimap v2.4.0
+
+**Supported MC Versions:** 26.3, 26.2, 1.21.1 (NeoForge/Fabric), 1.20.1 (Forge/Fabric)
+
+## Fixed
+
+- **Guests keep their map and markers in worlds a friend hosts.** The map was kept under the address you
+  joined, and a world opened to LAN or through a tunnel gets a new one each time, so everyone but the host
+  started over. It now goes by an id saved with the world. **The host needs this version too.** Maps you
+  already have for a server are kept.
+- **`/remnantmap recover`** brings back the markers and explored land that older versions left behind for the
+  same host. It asks first, and never replaces what you have. See `docs/multiplayer.md`.
+
+## New
+
+- **Share markers in chat.** Right-click a marker, **Share in chat**, then send it to everyone or as a private
+  message. Players with the mod click **[Add to map]**; everyone else can read the coordinates. Nothing is
+  needed on the server. To hide the offers: Settings, Markers, **Shared Markers**.
+- **Land claims on both maps**, from Open Parties and Claims: tinted in the claim's color, with the owner's
+  name under the cursor on the world map. Turn it off with **Land Claims** in the Minimap and World Map
+  settings. Other claims mods can add theirs through the new `MapClaims` API. See `docs/claims.md`.
+- **Maps that need an item, for modpacks.** Off by default. With `mapItem.required` in
+  `config/remnantminimaps-server.json`, the maps only work while the player carries a map (or any items you
+  list) in the inventory or in a Curios, Trinkets or Accessories slot.
+
+### Upgrade Notes
+
+1. No config reset required. Update the host or server and the players together to get the lasting maps.
+2. On servers without the mod the map now appears about two seconds after joining.
+
+---
+
 # Remnants Minimap v2.3.0
 
 ## New
