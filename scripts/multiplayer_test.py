@@ -103,13 +103,17 @@ def x(*args):
 
 
 def window():
-    ids = subprocess.run(["xdotool", "search", "--onlyvisible", "--name", r"^Minecraft.* [0-9]+\.[0-9]"], capture_output=True, text=True).stdout.split()
-    return ids[-1] if ids else None
+    """The game's window. Looks again for a while: the title changes while joining."""
+    for _ in range(20):
+        found = subprocess.run(["xdotool", "search", "--onlyvisible", "--name", "Minecraft"], capture_output=True, text=True)
+        if found.stdout.split():
+            return found.stdout.split()[-1]
+        time.sleep(0.5)
+    raise Failed("no game window on the display: " + found.stderr.strip())
 
 
 def focus():
-    if window():
-        x("windowactivate", "--sync", window())
+    x("windowactivate", "--sync", window())
 
 
 def key(name):
@@ -119,11 +123,12 @@ def key(name):
 
 
 def click_newest_chat_line():
-    """Opens the chat and clicks the start of its lowest line (GUI scale 2)."""
+    """Opens the chat and clicks the start of its lowest line."""
     key("t")
     size = subprocess.run(["xdotool", "getwindowgeometry", "--shell", window()], capture_output=True, text=True).stdout
     height = int(re.search(r"HEIGHT=(\d+)", size).group(1))
-    x("mousemove", "--window", window(), "30", str(height - 44))
+    scale = 2 if height >= 480 else 1  # what guiScale 2 comes to at this size
+    x("mousemove", "--window", window(), "30", str(height - 44 * scale))
     time.sleep(1)
     x("click", "1")
 
