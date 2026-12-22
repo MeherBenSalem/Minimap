@@ -56,7 +56,13 @@ public final class LostMaps {
         int regions = 0;
         int failed = 0;
         MarkerStore store = new MarkerStore(target.resolve("markers.json"));
+        boolean[] unreadable = {false};
+        store.onError(e -> unreadable[0] = true);
         store.load();
+        if (unreadable[0]) {
+            // Saving would replace a file that may still be repaired.
+            return new Result(0, 0, 0, sources.size());
+        }
         Set<String> seen = new HashSet<>();
         for (Marker m : store.all()) {
             seen.add(key(m));

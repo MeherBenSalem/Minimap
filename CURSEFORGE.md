@@ -115,8 +115,8 @@ All keys can be rebound in Controls.
 
 - **Loaders:** Fabric (requires Fabric API) and NeoForge; Fabric and Forge on 1.20.1
 - **Minecraft:** 26.3, 26.2, 1.21.1 and 1.20.1
-- **Side:** client; optional on servers (only needed for map teleport)
-- **Saved data:** your maps and markers are stored per world and per server in `remnantminimaps/` in your game folder, and settings in `config/remnantminimaps.json`.
+- **Side:** client; optional on servers and hosts (keeps guests' maps when the address changes, map teleport, map item rule)
+- **Saved data:** your maps and markers are stored per world in `remnantminimaps/` in your game folder, and settings in `config/remnantminimaps.json`.
 - **Performance:** terrain is read within a small time budget each tick, saved in the background, and drawn from mipmapped textures, so the map stays smooth at every zoom level.
 
 **Coming from Odyssey Map?** Remnants Minimap is its full rebuild. Remove the old `odysseymap` jar before installing. Old waypoints are not carried over; the map fills in again as you explore.

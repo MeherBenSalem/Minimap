@@ -18,7 +18,8 @@ Now the world has an id of its own, saved with it, and guests' maps go by that i
 
 Which folder belongs to which world is listed in `remnantminimaps/worlds/links.json` in the game directory. The
 id itself is in `remnantminimaps/world-id.txt` in the world's folder, so it moves along when the world is moved
-or copied.
+or copied. If you hand out a ready-made world (a map download or a pack's template world), delete that file
+first, so every copy gets an id of its own.
 
 ### Getting the older maps back
 

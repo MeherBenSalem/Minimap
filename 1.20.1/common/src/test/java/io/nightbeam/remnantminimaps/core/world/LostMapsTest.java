@@ -78,4 +78,13 @@ class LostMapsTest {
         assertTrue(Files.exists(older.resolve("markers.json")));
         assertEquals(new LostMaps.Result(0, 0, 0, 0), LostMaps.merge(List.of(newer, older), target), "running it twice adds nothing");
     }
+
+    @Test
+    void damagedCurrentMarkersAreNotOverwritten() throws IOException {
+        Path target = folder("mp_" + WORLD, 9_000, "r.0.0.rmr");
+        Files.writeString(target.resolve("markers.json"), "{ damaged");
+        Path old = folder("mp_192.168.1.5_50001", 1_000, "r.1.0.rmr", marker("Farm", 3));
+        assertEquals(new LostMaps.Result(0, 0, 0, 1), LostMaps.merge(List.of(old), target));
+        assertEquals("{ damaged", Files.readString(target.resolve("markers.json")));
+    }
 }
