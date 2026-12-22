@@ -1,0 +1,82 @@
+# Plays every version and loader for real: a server and a client on the runner, joined at two different ports.
+# Checks that a guest keeps the map and markers when a hosted world comes back at another address, sharing a marker in
+# chat, recovering older maps and the map item rule; screenshots are attached for the rest. By hand only, and it never
+# publishes anything. On NeoForge it also installs Open Parties and Claims, to see its claims on the map.
+
+name: Multiplayer test
+
+on:
+  workflow_dispatch:
+    inputs:
+      minecraft:
+        description: "Minecraft versions, comma-separated"
+        default: "1.20.1,1.21.1,26.2,26.3"
+
+permissions:
+  contents: read
+
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { minecraft: "1.20.1", loader: fabric }
+          - { minecraft: "1.20.1", loader: forge }
+          - { minecraft: "1.21.1", loader: fabric }
+          - { minecraft: "1.21.1", loader: neoforge, claims: true }
+          - { minecraft: "26.2", loader: fabric }
+          - { minecraft: "26.2", loader: neoforge, claims: true }
+          - { minecraft: "26.3", loader: fabric }
+          - { minecraft: "26.3", loader: neoforge, claims: true }
+    steps:
+      - uses: actions/checkout@v4
+        if: contains(inputs.minecraft, matrix.minecraft)
+      - uses: actions/setup-java@v4
+        if: contains(inputs.minecraft, matrix.minecraft)
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            25
+            21
+      - name: Install a virtual display
+        if: contains(inputs.minecraft, matrix.minecraft)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq xvfb xdotool imagemagick libgl1-mesa-dri libglx-mesa0 libegl-mesa0 mesa-vulkan-drivers
+      - name: Get Open Parties and Claims
+        if: matrix.claims && contains(inputs.minecraft, matrix.minecraft)
+        env:
+          MC: ${{ matrix.minecraft }}
+          LOADER: ${{ matrix.loader }}
+        run: |
+          url="$(curl -fsSG "https://api.modrinth.com/v2/project/open-parties-and-claims/version" \
+            --data-urlencode "loaders=[\"$LOADER\"]" --data-urlencode "game_versions=[\"$MC\"]" \
+            | jq -r 'map(.files[] | select(.primary))[0].url')"
+          for side in client server; do
+            mkdir -p "$MC/$LOADER/runs/$side/mods"
+            curl -fsSL "$url" -o "$MC/$LOADER/runs/$side/mods/open-parties-and-claims.jar"
+          done
+      - name: Play
+        if: contains(inputs.minecraft, matrix.minecraft)
+        env:
+          MC: ${{ matrix.minecraft }}
+          LOADER: ${{ matrix.loader }}
+          CLAIMS: ${{ matrix.claims && '--claims' || '' }}
+          DISPLAY: ":99"
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          case "$MC" in 26.*) export JAVA_HOME="$JAVA_HOME_25_X64" ;; esac
+          Xvfb :99 -screen 0 854x480x24 +extension GLX &
+          sleep 2
+          chmod +x "$MC/gradlew"
+          python3 scripts/multiplayer_test.py --minecraft "$MC" --loader "$LOADER" --out shots $CLAIMS
+      - uses: actions/upload-artifact@v4
+        if: always() && contains(inputs.minecraft, matrix.minecraft)
+        with:
+          name: play-${{ matrix.minecraft }}-${{ matrix.loader }}
+          path: shots
+          if-no-files-found: ignore
