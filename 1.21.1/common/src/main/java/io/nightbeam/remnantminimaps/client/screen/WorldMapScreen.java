@@ -1,10 +1,12 @@
 package io.nightbeam.remnantminimaps.client.screen;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import io.nightbeam.remnantminimaps.api.MapClaims;
 import io.nightbeam.remnantminimaps.client.Keys;
 import io.nightbeam.remnantminimaps.client.MapTeleportClient;
 import io.nightbeam.remnantminimaps.client.RemnantClient;
 import io.nightbeam.remnantminimaps.client.TimeOfDay;
+import io.nightbeam.remnantminimaps.client.claims.ClaimLayer;
 import io.nightbeam.remnantminimaps.client.preload.MapPreloader;
 import io.nightbeam.remnantminimaps.client.render.MapPainter;
 import io.nightbeam.remnantminimaps.client.render.MapView;
@@ -14,6 +16,7 @@ import io.nightbeam.remnantminimaps.client.render.gfx.Clip;
 import io.nightbeam.remnantminimaps.client.render.gfx.Mesh;
 import io.nightbeam.remnantminimaps.client.render.gfx.Samplers;
 import io.nightbeam.remnantminimaps.client.session.DimensionMap;
+import io.nightbeam.remnantminimaps.client.share.SharedMarkers;
 import io.nightbeam.remnantminimaps.client.ui.Ui;
 import io.nightbeam.remnantminimaps.client.ui.widget.RField;
 import io.nightbeam.remnantminimaps.core.config.RemnantConfig;
@@ -299,6 +302,9 @@ public class WorldMapScreen extends Screen {
         boolean overview = pixelsPerBlock < 0.30;
         boolean crisp = cfg.pixelatedZoom && pixelsPerBlock >= 2.5;
         painter.drawRegions(g, map, view, overview, crisp ? Samplers.crisp() : Samplers.smooth(), 0xFFFFFFFF);
+        if (cfg.worldMapClaims) {
+            ClaimLayer.draw(g, painter, view, map.dimensionId, 1.0f);
+        }
         if (cfg.worldMapGrid) {
             drawGrid(g, right);
         }
@@ -546,9 +552,17 @@ public class WorldMapScreen extends Screen {
             x = hint(g, x, y, "Space", "remnantminimaps.hint.center");
             hint(g, x, y, "Esc", "remnantminimaps.hint.back");
         }
+        int wx = Mth.floor(view.toWorldX(mouseX, mouseY));
+        int wz = Mth.floor(view.toWorldZ(mouseX, mouseY));
+        if (mouseOnMap && cfg.worldMapClaims) {
+            MapClaims.Claim claim = ClaimLayer.at(map.dimensionId, wx, wz);
+            if (claim != null) {
+                String land = Component.translatable("remnantminimaps.claims.land", claim.name()).getString();
+                Ui.outlinedCentered(g, font, Ui.ellipsize(font, land, right - 40), right / 2,
+                        height - BOTTOM_H - (cfg.worldMapCoordinates ? 24 : 12), 0xFF000000 | claim.color(), 0xC0000000);
+            }
+        }
         if (mouseOnMap && cfg.worldMapCoordinates) {
-            int wx = Mth.floor(view.toWorldX(mouseX, mouseY));
-            int wz = Mth.floor(view.toWorldZ(mouseX, mouseY));
             int packed = map.columnColor(wx, wz);
             String coords = Columns.explored(packed)
                     ? String.format(Locale.ROOT, "X %d   Y %d   Z %d", wx, map.columnHeight(wx, wz), wz)
@@ -741,6 +755,7 @@ public class WorldMapScreen extends Screen {
                 items.add(new MenuItem("remnantminimaps.menu.teleport_marker", false,
                         () -> confirmTeleport(mx, my, target.x, target.z, hint)));
             }
+            items.add(new MenuItem("remnantminimaps.menu.share", false, () -> SharedMarkers.share(target)));
             items.add(new MenuItem("remnantminimaps.menu.delete", true, () -> store.remove(target)));
         } else {
             items.add(new MenuItem("remnantminimaps.menu.beacon", false, () -> placeBeacon(wx, wz)));

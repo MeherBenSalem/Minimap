@@ -5,6 +5,7 @@ import io.nightbeam.remnantminimaps.client.Keys;
 import io.nightbeam.remnantminimaps.client.MapTeleportClient;
 import io.nightbeam.remnantminimaps.client.RemnantClient;
 import io.nightbeam.remnantminimaps.client.screen.SettingsScreen;
+import io.nightbeam.remnantminimaps.client.share.SharedMarkers;
 import io.nightbeam.remnantminimaps.network.MapTeleportPayloads;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -14,6 +15,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.ClientChatReceivedEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
@@ -55,6 +57,11 @@ public class RemnantMinimapsNeoForge {
             }
         });
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, event -> RemnantClient.onDisconnect());
+        NeoForge.EVENT_BUS.addListener(ClientChatReceivedEvent.class, event -> {
+            if (!(event instanceof ClientChatReceivedEvent.System system && system.isOverlay())) {
+                SharedMarkers.onChat(event.getMessage());
+            }
+        });
         NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, event -> {
             if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
                 RemnantClient.renderWorld(event.getPoseStack(), Minecraft.getInstance().renderBuffers().bufferSource(),

@@ -2,6 +2,7 @@ package io.nightbeam.remnantminimaps.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.nightbeam.remnantminimaps.RemnantMinimaps;
+import io.nightbeam.remnantminimaps.client.claims.ClaimLayer;
 import io.nightbeam.remnantminimaps.client.preload.MapPreloader;
 import io.nightbeam.remnantminimaps.client.render.MinimapHud;
 import io.nightbeam.remnantminimaps.client.render.WorldBeacons;
@@ -13,9 +14,11 @@ import io.nightbeam.remnantminimaps.client.screen.SettingsScreen;
 import io.nightbeam.remnantminimaps.client.screen.WorldMapScreen;
 import io.nightbeam.remnantminimaps.client.session.DimensionMap;
 import io.nightbeam.remnantminimaps.client.session.MapSession;
+import io.nightbeam.remnantminimaps.client.share.SharedMarkers;
 import io.nightbeam.remnantminimaps.core.config.RemnantConfig;
 import io.nightbeam.remnantminimaps.core.marker.Marker;
 import io.nightbeam.remnantminimaps.core.marker.MarkerIcon;
+import io.nightbeam.remnantminimaps.core.world.LostMaps;
 import io.nightbeam.remnantminimaps.platform.Services;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -30,6 +33,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.List;
 
 /** Client-side entry point shared by both loaders: lifecycle, ticking, input and settings. */
 public final class RemnantClient {
@@ -97,8 +101,17 @@ public final class RemnantClient {
             }
             return;
         }
+        if (session != null && WorldInfoClient.takeChanged()
+                && !session.worldId.equals(MapSession.worldId(mc, dataRoot, WorldInfoClient.worldId()))) {
+            // The server's word came late, or a proxy moved the player to another world.
+            closeSession();
+        }
         if (session == null) {
-            session = MapSession.open(mc, dataRoot);
+            if (!WorldInfoClient.ready(mc)) {
+                return;
+            }
+            WorldInfoClient.takeChanged();
+            session = MapSession.open(mc, dataRoot, WorldInfoClient.worldId());
             SCANNER.reset();
             RemnantMinimaps.LOG.info("Opened map for {}", session.worldId);
         }
@@ -109,6 +122,8 @@ public final class RemnantClient {
             SCANNER.reset();
         }
 
+        MapItemGate.tick(player);
+        SharedMarkers.tick();
         handleKeys(mc);
         trackLifeEvents(player, dimension);
 
@@ -130,6 +145,7 @@ public final class RemnantClient {
 
     public static void onDisconnect() {
         MapTeleportClient.reset();
+        WorldInfoClient.reset();
         // Some loaders report the disconnect from the network thread; closing frees GPU textures.
         Minecraft mc = Minecraft.getInstance();
         if (mc.isSameThread()) {
@@ -147,6 +163,8 @@ public final class RemnantClient {
             session = null;
         }
         SCANNER.reset();
+        SharedMarkers.reset();
+        ClaimLayer.reset();
         lastDimension = null;
         wasDead = false;
         wasSleeping = false;
@@ -197,13 +215,56 @@ public final class RemnantClient {
     }
 
     public static void openWorldMap(Minecraft mc) {
-        if (session != null && mc.player != null) {
+        if (session != null && mc.player != null && worldMapUsable(mc)) {
             mc.setScreen(new WorldMapScreen());
         }
     }
 
+    /** False, with a word to the player, while the world map needs an item the player doesn't carry. */
+    private static boolean worldMapUsable(Minecraft mc) {
+        if (MapItemGate.worldMapAllowed()) {
+            return true;
+        }
+        mc.player.displayClientMessage(Component.translatable("remnantminimaps.map_item.needed"), true);
+        return false;
+    }
+
+    /**
+     * Adds the maps older versions left behind when this host's world came back at another port.
+     *
+     * @param confirmed false only tells what was found
+     */
+    public static Component recoverMaps(boolean confirmed) {
+        Minecraft mc = Minecraft.getInstance();
+        if (session == null) {
+            return Component.translatable("remnantminimaps.preload.no_world");
+        }
+        if (mc.getSingleplayerServer() != null) {
+            return Component.translatable("remnantminimaps.recover.multiplayer_only");
+        }
+        try {
+            List<Path> found = session.lostMaps(mc, dataRoot);
+            if (found.isEmpty()) {
+                return Component.translatable("remnantminimaps.recover.none");
+            }
+            if (!confirmed) {
+                return Component.translatable("remnantminimaps.recover.found", found.size());
+            }
+            Path target = session.worldDir;
+            // Saves and lets go of the current map; it opens again on the next tick, with what was added.
+            closeSession();
+            LostMaps.Result result = LostMaps.merge(found, target);
+            RemnantMinimaps.LOG.info("Recovered {} markers and {} map regions from {} older folders ({} with unreadable files)",
+                    result.markers(), result.regions(), result.folders(), result.failed());
+            return Component.translatable("remnantminimaps.recover.done", result.markers(), result.regions(), result.folders());
+        } catch (IOException e) {
+            RemnantMinimaps.LOG.warn("Could not look for older maps", e);
+            return Component.translatable("remnantminimaps.recover.none");
+        }
+    }
+
     public static void addMarkerAtPlayer(Minecraft mc) {
-        if (session == null || mc.player == null) {
+        if (session == null || mc.player == null || !worldMapUsable(mc)) {
             return;
         }
         BlockPos pos = mc.player.blockPosition();

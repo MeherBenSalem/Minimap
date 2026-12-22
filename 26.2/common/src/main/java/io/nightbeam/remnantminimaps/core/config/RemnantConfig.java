@@ -42,6 +42,8 @@ public final class RemnantConfig {
     public boolean minimapTimeOfDay = true;
     public boolean minimapCardinals = true;
     public float iconScale = 1.0f;
+    /** Draw claimed land on the minimap (needs a claims mod the map can read). */
+    public boolean minimapClaims = true;
 
     // Radar
     public boolean radarPlayers = true;
@@ -57,6 +59,8 @@ public final class RemnantConfig {
     public boolean deathMarkers = true;
     public int deathMarkerLimit = 3;
     public boolean bedMarker = true;
+    /** Offer to add the markers other players share in chat. */
+    public boolean sharedMarkerOffers = true;
     /**
      * Extra size per marker group, on top of {@link #iconScale}: lower-case {@link MarkerGroup} name
      * (graces, beacons, deaths, rest, settlements, dungeons, threats, resources, landmarks) to a
@@ -72,6 +76,8 @@ public final class RemnantConfig {
     public boolean worldMapCompass = true;
     public boolean worldMapTimeDial = true;
     public boolean worldMapGrid = false;
+    /** Draw claimed land on the world map (needs a claims mod the map can read). */
+    public boolean worldMapClaims = true;
     /** Show the block coordinates under the cursor at the bottom of the world map. */
     public boolean worldMapCoordinates = true;
     public boolean pixelatedZoom = true;

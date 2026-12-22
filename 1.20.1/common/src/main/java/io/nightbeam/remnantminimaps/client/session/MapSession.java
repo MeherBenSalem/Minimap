@@ -3,6 +3,8 @@ package io.nightbeam.remnantminimaps.client.session;
 import io.nightbeam.remnantminimaps.RemnantMinimaps;
 import io.nightbeam.remnantminimaps.core.config.RemnantConfig;
 import io.nightbeam.remnantminimaps.core.marker.MarkerStore;
+import io.nightbeam.remnantminimaps.core.world.LostMaps;
+import io.nightbeam.remnantminimaps.core.world.WorldLinks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.server.IntegratedServer;
@@ -10,7 +12,9 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.LevelResource;
 
+import java.io.IOException;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -38,12 +42,28 @@ public final class MapSession {
         this.markers.load();
     }
 
-    public static MapSession open(Minecraft mc, Path root) {
-        String id = worldId(mc);
+    /** @param serverWorldId the id the server gave this world, or null */
+    public static MapSession open(Minecraft mc, Path root, String serverWorldId) {
+        String id = worldId(mc, root, serverWorldId);
         return new MapSession(id, root.resolve("worlds").resolve(id));
     }
 
-    static String worldId(Minecraft mc) {
+    /** The folder name of the current world. */
+    public static String worldId(Minecraft mc, Path root, String serverWorldId) {
+        String byAddress = worldIdByAddress(mc);
+        return mc.getSingleplayerServer() != null ? byAddress : links(root).folder(serverWorldId, byAddress);
+    }
+
+    /** Maps older versions made of this host's worlds at other ports, newest first. */
+    public List<Path> lostMaps(Minecraft mc, Path root) throws IOException {
+        return LostMaps.sameHost(root.resolve("worlds"), links(root), worldIdByAddress(mc), worldId);
+    }
+
+    private static WorldLinks links(Path root) {
+        return new WorldLinks(root.resolve("worlds"), e -> RemnantMinimaps.LOG.warn("Problem with the list of known worlds", e));
+    }
+
+    private static String worldIdByAddress(Minecraft mc) {
         IntegratedServer server = mc.getSingleplayerServer();
         if (server != null) {
             Path path = server.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize();
@@ -52,7 +72,7 @@ public final class MapSession {
         }
         ServerData data = mc.getCurrentServer();
         if (data != null && data.ip != null) {
-            return "mp_" + sanitize(data.ip);
+            return WorldLinks.MULTIPLAYER + sanitize(data.ip);
         }
         return "unknown";
     }

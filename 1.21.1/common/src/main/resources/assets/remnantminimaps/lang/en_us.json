@@ -43,6 +43,7 @@
   "remnantminimaps.menu.beam_off": "Lower pillar of light",
   "remnantminimaps.menu.minimap_on": "Show on minimap",
   "remnantminimaps.menu.minimap_off": "Hide from minimap",
+  "remnantminimaps.menu.share": "Share in chat",
   "remnantminimaps.menu.delete": "Remove marker",
   "remnantminimaps.menu.beacon": "Place beacon here",
   "remnantminimaps.menu.add": "Add marker here",
@@ -52,6 +53,23 @@
   "remnantminimaps.menu.teleport_marker": "Teleport to this marker",
   "remnantminimaps.menu.teleport_confirm": "Confirm: teleport to %s, %s",
   "remnantminimaps.menu.cancel": "Cancel",
+
+  "remnantminimaps.share.add": "[Add to map]",
+  "remnantminimaps.share.add.desc": "Click to add this marker to your own map",
+  "remnantminimaps.share.offer": "%s %s (%s)",
+  "remnantminimaps.share.added": "%s is on your map now.",
+  "remnantminimaps.share.known": "You already have a marker there, so %s was not added.",
+  "remnantminimaps.share.expired": "That shared marker is no longer available. Ask for it again.",
+
+  "remnantminimaps.claims.land": "Claimed: %s",
+  "remnantminimaps.claims.unknown": "unknown owner",
+
+  "remnantminimaps.map_item.needed": "You need to carry a map to use this.",
+
+  "remnantminimaps.recover.multiplayer_only": "This is for worlds you join. Your own worlds always keep their map.",
+  "remnantminimaps.recover.none": "No older maps of this host were found.",
+  "remnantminimaps.recover.found": "Found %s older maps from this host. If they are all of this world, add them with /remnantmap recover confirm. Your current map and markers stay.",
+  "remnantminimaps.recover.done": "Added %s markers and %s map regions from %s older maps.",
 
   "remnantminimaps.teleport.disabled": "Map teleport is turned off on this server.",
   "remnantminimaps.teleport.cheats_off": "Map teleport needs cheats in this world.",
@@ -205,6 +223,8 @@
   "remnantminimaps.option.minimap_time.desc": "Show the part of the day under the minimap.",
   "remnantminimaps.option.minimap_biome": "Biome",
   "remnantminimaps.option.minimap_biome.desc": "Show the name of the biome you are standing in.",
+  "remnantminimaps.option.minimap_claims": "Land Claims",
+  "remnantminimaps.option.minimap_claims.desc": "Tint claimed land on the minimap. Needs a supported claims mod, such as Open Parties and Claims.",
 
   "remnantminimaps.option.markers_minimap": "Markers on Minimap",
   "remnantminimaps.option.markers_minimap.desc": "Draw markers on the minimap. Individual markers can still opt out.",
@@ -222,6 +242,8 @@
   "remnantminimaps.option.death_limit.desc": "How many bloodstains to keep before the oldest fades away.",
   "remnantminimaps.option.bed_marker": "Resting Place",
   "remnantminimaps.option.bed_marker.desc": "Mark the last bed you slept in.",
+  "remnantminimaps.option.shared_markers": "Shared Markers",
+  "remnantminimaps.option.shared_markers.desc": "When someone shares a marker in chat, offer to add it to your map.",
   "remnantminimaps.option.radar_players": "Other Players",
   "remnantminimaps.option.radar_players.desc": "Show nearby players on the maps.",
   "remnantminimaps.option.radar_hostiles": "Hostile Creatures",
@@ -243,6 +265,8 @@
   "remnantminimaps.option.map_dial.desc": "Show the day-cycle dial on the world map.",
   "remnantminimaps.option.map_grid": "Region Grid",
   "remnantminimaps.option.map_grid.desc": "Draw faint lines along region borders on the world map.",
+  "remnantminimaps.option.map_claims": "Land Claims",
+  "remnantminimaps.option.map_claims.desc": "Tint claimed land on the world map and name the owner under the cursor. Needs a supported claims mod, such as Open Parties and Claims.",
   "remnantminimaps.option.pixelated": "Crisp Close-ups",
   "remnantminimaps.option.pixelated.desc": "Keep individual blocks sharp when zoomed in closely. Off blends them smoothly.",
   "remnantminimaps.option.animations": "Animations",

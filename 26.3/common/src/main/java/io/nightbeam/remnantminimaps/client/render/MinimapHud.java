@@ -1,7 +1,9 @@
 package io.nightbeam.remnantminimaps.client.render;
 
+import io.nightbeam.remnantminimaps.client.MapItemGate;
 import io.nightbeam.remnantminimaps.client.RemnantClient;
 import io.nightbeam.remnantminimaps.client.TimeOfDay;
+import io.nightbeam.remnantminimaps.client.claims.ClaimLayer;
 import io.nightbeam.remnantminimaps.client.render.gfx.Art;
 import io.nightbeam.remnantminimaps.client.render.gfx.Samplers;
 import io.nightbeam.remnantminimaps.client.screen.WorldMapScreen;
@@ -36,7 +38,7 @@ public final class MinimapHud {
     public static void render(GuiGraphicsExtractor g, float partialTick) {
         Minecraft mc = Minecraft.getInstance();
         RemnantConfig cfg = RemnantClient.config();
-        if (cfg == null || !cfg.minimapEnabled || RemnantClient.isMinimapHidden()) {
+        if (cfg == null || !cfg.minimapEnabled || RemnantClient.isMinimapHidden() || !MapItemGate.minimapAllowed()) {
             return;
         }
         LocalPlayer player = mc.player;
@@ -88,6 +90,9 @@ public final class MinimapHud {
         double guiScale = mc.getWindow().getGuiScale();
         boolean crisp = cfg.pixelatedZoom && zoom * guiScale >= 2.5;
         PAINTER.drawRegions(g, map, VIEW, false, crisp ? Samplers.crisp() : Samplers.smooth(), white);
+        if (cfg.minimapClaims) {
+            ClaimLayer.draw(g, PAINTER, VIEW, map.dimensionId, alpha);
+        }
 
         if (circle) {
             Ui.sprite(g, Art.vignetteDisc, cx - inner - 1, cy - inner - 1, inner * 2 + 2, inner * 2 + 2, white);

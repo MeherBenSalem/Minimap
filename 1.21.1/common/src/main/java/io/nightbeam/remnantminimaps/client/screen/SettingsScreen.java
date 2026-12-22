@@ -191,6 +191,7 @@ public class SettingsScreen extends Screen {
                 o.add(bool("map_coordinates", () -> c.worldMapCoordinates, v -> c.worldMapCoordinates = v));
                 o.add(bool("minimap_time", () -> c.minimapTimeOfDay, v -> c.minimapTimeOfDay = v));
                 o.add(bool("minimap_biome", () -> c.minimapBiome, v -> c.minimapBiome = v));
+                o.add(bool("minimap_claims", () -> c.minimapClaims, v -> c.minimapClaims = v));
             }
             case MARKERS -> {
                 o.add(bool("markers_minimap", () -> c.markersOnMinimap, v -> c.markersOnMinimap = v));
@@ -202,6 +203,7 @@ public class SettingsScreen extends Screen {
                 o.add(bool("death_markers", () -> c.deathMarkers, v -> c.deathMarkers = v));
                 o.add(range("death_limit", () -> c.deathMarkerLimit, v -> c.deathMarkerLimit = v, 1, 20, 1, v -> Integer.toString(v)));
                 o.add(bool("bed_marker", () -> c.bedMarker, v -> c.bedMarker = v));
+                o.add(bool("shared_markers", () -> c.sharedMarkerOffers, v -> c.sharedMarkerOffers = v));
                 o.add(bool("radar_players", () -> c.radarPlayers, v -> c.radarPlayers = v));
                 o.add(bool("radar_hostiles", () -> c.radarHostiles, v -> c.radarHostiles = v));
                 o.add(bool("radar_passives", () -> c.radarPassives, v -> c.radarPassives = v));
@@ -220,6 +222,7 @@ public class SettingsScreen extends Screen {
                 o.add(bool("map_compass", () -> c.worldMapCompass, v -> c.worldMapCompass = v));
                 o.add(bool("map_dial", () -> c.worldMapTimeDial, v -> c.worldMapTimeDial = v));
                 o.add(bool("map_grid", () -> c.worldMapGrid, v -> c.worldMapGrid = v));
+                o.add(bool("map_claims", () -> c.worldMapClaims, v -> c.worldMapClaims = v));
                 o.add(bool("pixelated", () -> c.pixelatedZoom, v -> c.pixelatedZoom = v));
                 o.add(bool("animations", () -> c.animations, v -> c.animations = v));
             }

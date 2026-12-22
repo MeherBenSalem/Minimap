@@ -1,7 +1,10 @@
 package io.nightbeam.remnantminimaps;
 
 import io.nightbeam.remnantminimaps.network.MapTeleportPayloads;
+import io.nightbeam.remnantminimaps.network.WorldInfo;
 import io.nightbeam.remnantminimaps.server.MapTeleport;
+import io.nightbeam.remnantminimaps.server.ServerSide;
+import io.nightbeam.remnantminimaps.server.WorldInfoSync;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -18,9 +21,9 @@ import net.neoforged.neoforge.server.permission.nodes.PermissionNode;
 import net.neoforged.neoforge.server.permission.nodes.PermissionTypes;
 
 /**
- * Runs on both sides. The mod stays a client mod; this only adds the optional server half of map
- * teleport, used in single-player and on servers that install the mod too. The channel is optional,
- * so vanilla clients and servers are unaffected.
+ * Runs on both sides. The mod stays a client mod; this only adds the optional server half (the
+ * world's map id, the map item rule and map teleport), used in single-player and on servers that
+ * install the mod too. The channels are optional, so vanilla clients and servers are unaffected.
  */
 @Mod(RemnantMinimaps.MOD_ID)
 public class RemnantMinimapsNeoForgeCommon {
@@ -36,7 +39,8 @@ public class RemnantMinimapsNeoForgeCommon {
                                 MapTeleport.handleRequest(player, payload);
                             }
                         }))
-                .playToClient(MapTeleportPayloads.Access.TYPE, MapTeleportPayloads.Access.CODEC));
+                .playToClient(MapTeleportPayloads.Access.TYPE, MapTeleportPayloads.Access.CODEC)
+                .playToClient(WorldInfo.TYPE, WorldInfo.CODEC));
 
         MapTeleport.init(new MapTeleport.Hooks() {
             @Override
@@ -54,13 +58,24 @@ public class RemnantMinimapsNeoForgeCommon {
                 return PermissionAPI.getPermission(player, MAP_TELEPORT);
             }
         });
+        WorldInfoSync.init(new WorldInfoSync.Hooks() {
+            @Override
+            public boolean hasChannel(ServerPlayer player) {
+                return player.connection.hasChannel(WorldInfo.TYPE);
+            }
+
+            @Override
+            public void send(ServerPlayer player, WorldInfo info) {
+                PacketDistributor.sendToPlayer(player, info);
+            }
+        });
         NeoForge.EVENT_BUS.addListener(PermissionGatherEvent.Nodes.class, event -> event.addNodes(MAP_TELEPORT));
-        NeoForge.EVENT_BUS.addListener(ServerStartingEvent.class, event -> MapTeleport.onServerStarting(event.getServer()));
-        NeoForge.EVENT_BUS.addListener(ServerStoppedEvent.class, event -> MapTeleport.onServerStopped());
-        NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, event -> MapTeleport.onServerTick(event.getServer()));
+        NeoForge.EVENT_BUS.addListener(ServerStartingEvent.class, event -> ServerSide.onServerStarting(event.getServer()));
+        NeoForge.EVENT_BUS.addListener(ServerStoppedEvent.class, event -> ServerSide.onServerStopped());
+        NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, event -> ServerSide.onServerTick(event.getServer()));
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedOutEvent.class, event -> {
             if (event.getEntity() instanceof ServerPlayer player) {
-                MapTeleport.onPlayerLeave(player);
+                ServerSide.onPlayerLeave(player);
             }
         });
     }

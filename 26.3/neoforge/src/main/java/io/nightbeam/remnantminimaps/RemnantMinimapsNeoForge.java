@@ -4,8 +4,11 @@ import io.nightbeam.remnantminimaps.client.command.RemnantCommands;
 import io.nightbeam.remnantminimaps.client.Keys;
 import io.nightbeam.remnantminimaps.client.MapTeleportClient;
 import io.nightbeam.remnantminimaps.client.RemnantClient;
+import io.nightbeam.remnantminimaps.client.WorldInfoClient;
 import io.nightbeam.remnantminimaps.client.screen.SettingsScreen;
+import io.nightbeam.remnantminimaps.client.share.SharedMarkers;
 import io.nightbeam.remnantminimaps.network.MapTeleportPayloads;
+import io.nightbeam.remnantminimaps.network.WorldInfo;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
@@ -13,6 +16,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.ClientChatReceivedEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
@@ -34,8 +38,12 @@ public class RemnantMinimapsNeoForge {
         modBus.addListener(RegisterGuiLayersEvent.class, event ->
                 event.registerBelow(VanillaGuiLayers.CHAT, RemnantMinimaps.id("minimap"), RemnantClient::renderHud));
         container.registerExtensionPoint(IConfigScreenFactory.class, (mod, parent) -> new SettingsScreen(parent));
-        modBus.addListener(RegisterClientPayloadHandlersEvent.class, event -> event.register(MapTeleportPayloads.Access.TYPE,
-                (payload, context) -> context.enqueueWork(() -> MapTeleportClient.onAccess(payload.allowed()))));
+        modBus.addListener(RegisterClientPayloadHandlersEvent.class, event -> {
+            event.register(MapTeleportPayloads.Access.TYPE,
+                    (payload, context) -> context.enqueueWork(() -> MapTeleportClient.onAccess(payload.allowed())));
+            event.register(WorldInfo.TYPE,
+                    (payload, context) -> context.enqueueWork(() -> WorldInfoClient.onInfo(payload)));
+        });
         MapTeleportClient.init(new MapTeleportClient.Hooks() {
             @Override
             public boolean serverSupports() {
@@ -56,6 +64,11 @@ public class RemnantMinimapsNeoForge {
             }
         });
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, event -> RemnantClient.onDisconnect());
+        NeoForge.EVENT_BUS.addListener(ClientChatReceivedEvent.class, event -> {
+            if (!(event instanceof ClientChatReceivedEvent.System system && system.isOverlay())) {
+                SharedMarkers.onChat(event.getMessage());
+            }
+        });
         NeoForge.EVENT_BUS.addListener(SubmitCustomGeometryEvent.class, event ->
                 RemnantClient.submitWorld(event.getPoseStack(), event.getSubmitNodeCollector(), event.getLevelRenderState()));
         NeoForge.EVENT_BUS.addListener(RegisterClientCommandsEvent.class, event -> RemnantCommands.register(event.getDispatcher()));

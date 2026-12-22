@@ -84,24 +84,13 @@ public final class MapPainter {
         if (clipN < 3 || map == null) {
             return;
         }
-        double minX = Double.POSITIVE_INFINITY;
-        double minZ = Double.POSITIVE_INFINITY;
-        double maxX = Double.NEGATIVE_INFINITY;
-        double maxZ = Double.NEGATIVE_INFINITY;
-        for (int i = 0; i < clipN; i++) {
-            double wx = view.toWorldX(clipX[i], clipY[i]);
-            double wz = view.toWorldZ(clipX[i], clipY[i]);
-            minX = Math.min(minX, wx);
-            minZ = Math.min(minZ, wz);
-            maxX = Math.max(maxX, wx);
-            maxZ = Math.max(maxZ, wz);
-        }
+        double[] bounds = worldBounds(view);
         int tileShift = overview ? RegionData.SHIFT + 2 : RegionData.SHIFT;
         int tileSize = 1 << tileShift;
-        int tx0 = (int) Math.floor(minX) >> tileShift;
-        int tz0 = (int) Math.floor(minZ) >> tileShift;
-        int tx1 = (int) Math.floor(maxX) >> tileShift;
-        int tz1 = (int) Math.floor(maxZ) >> tileShift;
+        int tx0 = (int) Math.floor(bounds[0]) >> tileShift;
+        int tz0 = (int) Math.floor(bounds[1]) >> tileShift;
+        int tx1 = (int) Math.floor(bounds[2]) >> tileShift;
+        int tz1 = (int) Math.floor(bounds[3]) >> tileShift;
         if ((long) (tx1 - tx0 + 1) * (tz1 - tz0 + 1) > 4096) {
             return;
         }
@@ -119,7 +108,7 @@ public final class MapPainter {
                 }
                 double wx0 = (double) tx * tileSize;
                 double wz0 = (double) tz * tileSize;
-                int n = clipQuad(view, wx0, wz0, tileSize);
+                int n = clipQuad(view, wx0, wz0, wx0 + tileSize, wz0 + tileSize);
                 if (n < 3) {
                     continue;
                 }
@@ -132,16 +121,38 @@ public final class MapPainter {
         }
     }
 
-    /** Clips the screen-space quad of a world square against the clip polygon. Result in ax/ay. */
-    private int clipQuad(MapView view, double wx0, double wz0, int size) {
+    /** The part of the world inside the clip area: minX, minZ, maxX, maxZ. */
+    public double[] worldBounds(MapView view) {
+        double[] b = {Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY};
+        for (int i = 0; i < clipN; i++) {
+            double wx = view.toWorldX(clipX[i], clipY[i]);
+            double wz = view.toWorldZ(clipX[i], clipY[i]);
+            b[0] = Math.min(b[0], wx);
+            b[1] = Math.min(b[1], wz);
+            b[2] = Math.max(b[2], wx);
+            b[3] = Math.max(b[3], wz);
+        }
+        return b;
+    }
+
+    /** Adds a rectangle of the world to a flat-colored mesh, clipped like the map itself. */
+    public void addWorldRect(Mesh mesh, MapView view, double x0, double z0, double x1, double z1, int color) {
+        int n = clipQuad(view, x0, z0, x1, z1);
+        if (n >= 3) {
+            mesh.polygon(ax, ay, us, vs, n, color);
+        }
+    }
+
+    /** Clips the screen-space quad of a world rectangle against the clip polygon. Result in ax/ay. */
+    private int clipQuad(MapView view, double wx0, double wz0, double wx1, double wz1) {
         ax[0] = view.toScreenX(wx0, wz0);
         ay[0] = view.toScreenY(wx0, wz0);
-        ax[1] = view.toScreenX(wx0 + size, wz0);
-        ay[1] = view.toScreenY(wx0 + size, wz0);
-        ax[2] = view.toScreenX(wx0 + size, wz0 + size);
-        ay[2] = view.toScreenY(wx0 + size, wz0 + size);
-        ax[3] = view.toScreenX(wx0, wz0 + size);
-        ay[3] = view.toScreenY(wx0, wz0 + size);
+        ax[1] = view.toScreenX(wx1, wz0);
+        ay[1] = view.toScreenY(wx1, wz0);
+        ax[2] = view.toScreenX(wx1, wz1);
+        ay[2] = view.toScreenY(wx1, wz1);
+        ax[3] = view.toScreenX(wx0, wz1);
+        ay[3] = view.toScreenY(wx0, wz1);
         int n = 4;
         for (int e = 0; e < clipN && n > 0; e++) {
             float ex0 = clipX[e];

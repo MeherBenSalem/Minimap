@@ -10,6 +10,9 @@ import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 
 /**
  * Settings the server owner controls, persisted as {@code config/remnantminimaps-server.json} on the
@@ -22,6 +25,8 @@ public final class ServerConfig {
     public static final String FILE_NAME = "remnantminimaps-server.json";
 
     public MapTeleport mapTeleport = new MapTeleport();
+
+    public MapItem mapItem = new MapItem();
 
     /** Teleporting by clicking the world map. */
     public static final class MapTeleport {
@@ -41,10 +46,44 @@ public final class ServerConfig {
         public int landingSearchRadius = 3;
     }
 
+    /** Maps that only work while the player carries an item, for packs where a map has to be earned. */
+    public static final class MapItem {
+        public static final int MAX_ITEMS = 64;
+        public static final int MAX_ITEM_LENGTH = 256;
+
+        /** Off by default: the minimap always works. */
+        public boolean required = false;
+        /** Item ids, or item tags with a leading #. Carrying any one of them is enough. */
+        public List<String> items = defaultItems();
+        /** The world map needs the item too. When false only the minimap does. */
+        public boolean worldMap = true;
+
+        private static List<String> defaultItems() {
+            return new ArrayList<>(List.of("minecraft:filled_map", "minecraft:map"));
+        }
+
+        private void validate() {
+            List<String> read = items == null ? List.of() : items;
+            List<String> valid = new ArrayList<>();
+            for (String item : read) {
+                String id = item == null ? "" : item.trim().toLowerCase(Locale.ROOT);
+                if (!id.isEmpty() && id.length() <= MAX_ITEM_LENGTH && valid.size() < MAX_ITEMS && !valid.contains(id)) {
+                    valid.add(id);
+                }
+            }
+            // An empty list would lock the map for everyone.
+            items = valid.isEmpty() ? defaultItems() : valid;
+        }
+    }
+
     public void validate() {
         if (mapTeleport == null) {
             mapTeleport = new MapTeleport();
         }
+        if (mapItem == null) {
+            mapItem = new MapItem();
+        }
+        mapItem.validate();
         mapTeleport.permissionLevel = clamp(mapTeleport.permissionLevel, 0, 4);
         mapTeleport.cooldownSeconds = clamp(mapTeleport.cooldownSeconds, 0, 3600);
         mapTeleport.landingSearchRadius = clamp(mapTeleport.landingSearchRadius, 0, 8);

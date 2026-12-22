@@ -4,7 +4,9 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
+import io.nightbeam.remnantminimaps.client.RemnantClient;
 import io.nightbeam.remnantminimaps.client.preload.MapPreloader;
+import io.nightbeam.remnantminimaps.client.share.SharedMarkers;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
@@ -16,10 +18,13 @@ import net.minecraft.network.chat.Component;
  * /remnantmap preload &lt;radius&gt;   fill in the map around you from the save (radius in blocks)
  * /remnantmap preload status     show progress
  * /remnantmap preload cancel     stop
+ * /remnantmap recover            add maps older versions lost when a friend's world changed its port
+ * /remnantmap accept &lt;number&gt;    add a marker shared in chat (what clicking the offer runs)
  * </pre>
  */
 public final class RemnantCommands {
     public static final String ROOT = "remnantmap";
+    public static final String ACCEPT = "accept";
     /** The command accepts radii up to this; the configured limit applies on top. */
     public static final int MAX_RADIUS_ARGUMENT = 4096;
 
@@ -34,10 +39,18 @@ public final class RemnantCommands {
                         .then(LiteralArgumentBuilder.<S>literal("status")
                                 .executes(context -> reply(MapPreloader.status())))
                         .then(LiteralArgumentBuilder.<S>literal("cancel")
-                                .executes(context -> reply(MapPreloader.cancel())))));
+                                .executes(context -> reply(MapPreloader.cancel()))))
+                .then(LiteralArgumentBuilder.<S>literal("recover")
+                        .executes(context -> reply(RemnantClient.recoverMaps(false)))
+                        .then(LiteralArgumentBuilder.<S>literal("confirm")
+                                .executes(context -> reply(RemnantClient.recoverMaps(true)))))
+                .then(LiteralArgumentBuilder.<S>literal(ACCEPT)
+                        .then(RequiredArgumentBuilder.<S, Integer>argument("number", IntegerArgumentType.integer(1))
+                                .executes(context -> reply(SharedMarkers.accept(IntegerArgumentType.getInteger(context, "number")))))));
     }
 
-    private static int reply(Component message) {
+    /** Shows a line in the player's own chat. */
+    public static int reply(Component message) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null) {
             mc.player.displayClientMessage(message, false);

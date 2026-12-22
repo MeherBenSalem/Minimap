@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -30,6 +31,23 @@ class ServerConfigTest {
         assertEquals(3, t.cooldownSeconds);
         assertFalse(t.allowUngeneratedChunks);
         assertEquals(3, t.landingSearchRadius);
+    }
+
+    @Test
+    void mapItemIsOffByDefaultAndItsListIsCleaned() throws IOException {
+        Path file = dir.resolve(ServerConfig.FILE_NAME);
+        ServerConfig.MapItem byDefault = ServerConfig.load(file).config().mapItem;
+        assertFalse(byDefault.required);
+        assertTrue(byDefault.worldMap);
+        assertEquals(List.of("minecraft:filled_map", "minecraft:map"), byDefault.items);
+        Files.writeString(file, "{\"mapItem\":{\"required\":true,\"worldMap\":false,\"items\":[\" Minecraft:Compass \",null,\"\",\"#c:maps\",\"#c:maps\"]}}",
+                StandardCharsets.UTF_8);
+        ServerConfig.MapItem read = ServerConfig.load(file).config().mapItem;
+        assertTrue(read.required);
+        assertFalse(read.worldMap);
+        assertEquals(List.of("minecraft:compass", "#c:maps"), read.items);
+        Files.writeString(file, "{\"mapItem\":{\"required\":true,\"items\":[]}}", StandardCharsets.UTF_8);
+        assertEquals(byDefault.items, ServerConfig.load(file).config().mapItem.items, "an empty list would lock everyone out");
     }
 
     @Test
