@@ -136,6 +136,9 @@ async function uploadToCurseForge(jars, version, changelog, token, dryRun, state
   const all = Array.isArray(payload) ? payload : payload?.data || [];
   const clientId = all.find((v) => v.name === "Client")?.id;
   if (!clientId) throw new Error("CurseForge 'Client' environment id missing");
+  // Also for servers: teleport, the world id and the map item rule live there (optional for players).
+  const serverId = all.find((v) => v.name === "Server")?.id;
+  if (!serverId) throw new Error("CurseForge 'Server' environment id missing");
   // Prefer entries of the "Minecraft x.y" version types, should another type reuse the same name.
   let minecraftTypes = new Set();
   const typesRes = await fetch("https://minecraft.curseforge.com/api/game/version-types", { headers: { "X-Api-Token": token } });
@@ -161,7 +164,7 @@ async function uploadToCurseForge(jars, version, changelog, token, dryRun, state
       changelog,
       changelogType: "markdown",
       displayName: versionLabel(version, jar),
-      gameVersions: [clientId, loaderId, game.id],
+      gameVersions: [clientId, serverId, loaderId, game.id],
       releaseType: "release",
       relations: jar.loader === "fabric" ? { projects: [{ slug: "fabric-api", type: "requiredDependency" }] } : undefined,
     };
