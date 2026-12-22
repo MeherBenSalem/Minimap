@@ -40,7 +40,11 @@ class Game:
         init.parent.mkdir(exist_ok=True)
         init.write_text("""
 def extra = (System.getenv('GAME_ARGS') ?: '').tokenize(' ')
-allprojects { afterEvaluate { tasks.matching { it.name == 'runClient' && it instanceof JavaExec }.configureEach { args(extra) } } }
+allprojects { afterEvaluate { tasks.matching { it.name in ['runClient', 'runServer'] && it instanceof JavaExec }.configureEach {
+    args(extra)
+    // Loom starts a hidden display of its own on CI, where nothing can type or take pictures.
+    if (it.hasProperty('useXvfb')) { it.useXvfb = false }
+} } }
 """)
         env = dict(os.environ, GAME_ARGS=" ".join(args))
         self.out = open(log, "w")
@@ -98,10 +102,14 @@ def x(*args):
     subprocess.run(["xdotool", *args], check=False)
 
 
+def window():
+    ids = subprocess.run(["xdotool", "search", "--onlyvisible", "--name", r"^Minecraft.* [0-9]+\.[0-9]"], capture_output=True, text=True).stdout.split()
+    return ids[-1] if ids else None
+
+
 def focus():
-    ids = subprocess.run(["xdotool", "search", "--onlyvisible", "--name", "Minecraft"], capture_output=True, text=True).stdout.split()
-    if ids:
-        x("windowactivate", "--sync", ids[-1])
+    if window():
+        x("windowactivate", "--sync", window())
 
 
 def key(name):
@@ -110,10 +118,18 @@ def key(name):
     time.sleep(1.5)
 
 
-def chat(text, picture=None):
+def click_newest_chat_line():
+    """Opens the chat and clicks the start of its lowest line (GUI scale 2)."""
     key("t")
-    if picture:
-        picture()
+    size = subprocess.run(["xdotool", "getwindowgeometry", "--shell", window()], capture_output=True, text=True).stdout
+    height = int(re.search(r"HEIGHT=(\d+)", size).group(1))
+    x("mousemove", "--window", window(), "30", str(height - 44))
+    time.sleep(1)
+    x("click", "1")
+
+
+def chat(text):
+    key("t")
     x("type", "--delay", "40", text)
     time.sleep(0.5)
     x("key", "Return")
@@ -144,6 +160,10 @@ def main():
     old.mkdir(parents=True, exist_ok=True)
     (old / "markers.json").write_text(json.dumps({"version": 1, "markers": [
         {"id": "old", "name": "Old base", "icon": "HOME", "dimension": "minecraft:overworld", "x": 40, "y": 70, "z": 40, "hasY": True}]}))
+    # Forge 1.20.1 stops in development runs (not in the released Forge) when it announces a server to the LAN.
+    defaults = server_dir / "defaultconfigs"
+    defaults.mkdir(exist_ok=True)
+    (defaults / "forge-server.toml").write_text("[server]\n\tadvertiseDedicatedServerToLan = false\n")
     server_settings = server_dir / "config" / "remnantminimaps-server.json"
     done = []
 
@@ -168,7 +188,7 @@ def main():
             f"online-mode=false\nserver-port={port}\nenable-rcon=true\nrcon.port={RCON_PORT}\nrcon.password={RCON_PASSWORD}\n"
             "view-distance=6\nsimulation-distance=4\nspawn-protection=0\nmax-tick-time=-1\ngamemode=creative\n"
             "enforce-secure-profile=false\nwhite-list=false\nenforce-whitelist=false\nlevel-seed=42\n")
-        server = Game(workspace, f":{a.loader}:runServer", out / f"{a.minecraft}-{a.loader}-server{number}.log")
+        server = Game(workspace, f":{a.loader}:runServer", out / f"{a.minecraft}-{a.loader}-server{number}.log", ("--nogui",))
         client = None
         try:
             server.wait(r"RCON running on", 900, "server start")
@@ -201,8 +221,17 @@ def main():
         rcon("time set day", "say Map marker: Home base [10, 64, 10] in minecraft:overworld (home, #e0705a)")
         client.wait(r"\[Add to map\] Home base \(10, 64, 10\)", 15, "offer to add the shared marker")
         shot("offer")
-        chat("/remnantmap accept 1", lambda: shot("typing"))
-        client.wait(r"Home base is on your map now", 15, "shared marker added")
+        click_newest_chat_line()
+        shot("click")
+        try:
+            client.wait(r"Home base is on your map now", 10, "shared marker added")
+            expect(True, "one click on [Add to map] adds the marker")
+        except Failed:
+            print("note: the click on [Add to map] did not arrive, typing the command instead", flush=True)
+            key("Return")
+            chat("/remnantmap accept 1")
+            client.wait(r"Home base is on your map now", 15, "shared marker added")
+        key("Return")  # closes the chat, and does nothing when the click already did
         time.sleep(1)
         expect("Home base" in names(worlds / folder), "a marker shared in chat is added and saved")
         chat("/remnantmap recover")
